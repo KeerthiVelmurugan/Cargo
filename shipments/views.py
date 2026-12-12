@@ -6,6 +6,12 @@ from .models import Shipment
 from .serializers import ShipmentSerializer
 from .permissions import CanManageShipments
 
+from rest_framework.decorators import action
+from rest_framework.response import Response
+
+from tracking.models import ShipmentTracking
+from tracking.serializers import ShipmentTrackingSerializer
+
 
 class ShipmentViewSet(ModelViewSet):
 
@@ -53,3 +59,19 @@ class ShipmentViewSet(ModelViewSet):
                 )
 
             serializer.save(branch=user.branch)
+
+    @action(detail=True,methods=['get'],url_path='tracking')
+    def tracking_history(self, request, pk=None):
+
+        shipment = self.get_object()
+
+        tracking_records = ShipmentTracking.objects.filter(
+            shipment=shipment
+        ).order_by('created_at')
+
+        serializer = ShipmentTrackingSerializer(
+            tracking_records,
+            many=True
+        )
+
+        return Response(serializer.data)

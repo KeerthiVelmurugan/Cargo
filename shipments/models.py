@@ -48,7 +48,7 @@ class Shipment(models.Model):
         choices=STATUS_CHOICES,
         default='PENDING'
     )
-
+   
     created_at = models.DateTimeField(auto_now_add=True)
 
     updated_at = models.DateTimeField(auto_now=True)

@@ -47,6 +47,10 @@ INSTALLED_APPS = [
     'users',
     'branches',
      'shipments',
+     'tracking',
+     'fleet',
+     'trips',
+     'drf_spectacular',
 ]
 
 MIDDLEWARE = [
@@ -153,6 +157,7 @@ MAILERS = {
 }
 
 REST_FRAMEWORK = {
+     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ],
