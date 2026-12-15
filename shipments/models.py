@@ -1,6 +1,6 @@
 
 from django.db import models
-from users.models import User
+from users.models import User, Customer
 from branches.models import Branch
 
 
@@ -21,7 +21,7 @@ class Shipment(models.Model):
     )
 
     customer = models.ForeignKey(
-        User,
+        Customer,
         on_delete=models.PROTECT,
         related_name='shipments'
     )

@@ -6,7 +6,7 @@ from .models import Shipment
 class ShipmentSerializer(serializers.ModelSerializer):
 
     customer_name = serializers.CharField(
-        source='customer.username',
+        source='customer.full_name',
         read_only=True
     )
 
@@ -28,12 +28,19 @@ class ShipmentSerializer(serializers.ModelSerializer):
         ]
 
     def validate_customer(self, value):
-        if value.role != 'CUSTOMER':
-            raise serializers.ValidationError(
-                "Selected user must have CUSTOMER role."
-            )
 
-        return value
+            if value.user.role != 'CUSTOMER':
+                raise serializers.ValidationError(
+                    "Selected user must have CUSTOMER role."
+                )
+
+            if not value.user.is_active:
+                raise serializers.ValidationError(
+                    "This customer account is inactive. "
+                    "New shipments cannot be created."
+                )
+
+            return value
     def validate_branch(self, value):
 
         user = self.context['request'].user
