@@ -477,14 +477,13 @@ class CustomerAccountStatusAPIView(APIView):
         customer = self.get_customer(request, customer_id)
 
         return Response({
-            'customer_id': customer.id,
-            'customer_code': customer.customer_code,
-            'full_name': customer.full_name,
-            'is_active': customer.user.is_active,
-            'account_status': (
-                'ACTIVE' if customer.user.is_active else 'INACTIVE'
-            ),
-        }, status=status.HTTP_200_OK)
+        'customer_id': customer.id,
+        'customer_code': customer.customer_code,
+        'full_name': customer.full_name,
+        'verification_status': customer.verification_status,
+        'is_active': customer.user.is_active,
+        'account_status': customer.account_status
+             }, status=status.HTTP_200_OK)
 
     @transaction.atomic
     def post(self, request, customer_id):

@@ -17,7 +17,9 @@ class Shipment(models.Model):
 
     shipment_number = models.CharField(
         max_length=30,
-        unique=True
+        unique=True,
+        blank=True,
+        editable=False
     )
 
     customer = models.ForeignKey(
@@ -36,7 +38,10 @@ class Shipment(models.Model):
 
     delivery_address = models.TextField()
 
-    description = models.TextField()
+    description = models.TextField(
+        blank=True,
+        default=""
+    )
 
     weight = models.DecimalField(
         max_digits=10,
@@ -48,10 +53,59 @@ class Shipment(models.Model):
         choices=STATUS_CHOICES,
         default='PENDING'
     )
-   
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     updated_at = models.DateTimeField(auto_now=True)
 
+    def save(self, *args, **kwargs):
+
+        if not self.shipment_number:
+            super().save(*args, **kwargs)
+
+            self.shipment_number = f"SHP{self.pk:06d}"
+
+            super().save(update_fields=['shipment_number'])
+
+            return
+
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.shipment_number
+
+
+class ShipmentCancellationHistory(models.Model):
+
+    shipment = models.ForeignKey(
+        Shipment,
+        on_delete=models.PROTECT,
+        related_name='cancellation_history'
+    )
+
+    previous_status = models.CharField(
+        max_length=20
+    )
+
+    new_status = models.CharField(
+        max_length=20,
+        default='CANCELLED'
+    )
+
+    cancellation_reason = models.TextField()
+
+    cancelled_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='shipment_cancellations'
+    )
+
+    cancelled_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return (
+            f"{self.shipment.shipment_number} - "
+            f"Cancelled"
+        )

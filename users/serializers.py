@@ -505,9 +505,16 @@ class CustomerActivationSerializer(serializers.Serializer):
                     'token': 'This account is already active.'
                 })
 
+            customer = activation.customer
+
+            user = customer.user
+
             user.set_password(self.validated_data['password'])
             user.is_active = True
             user.save(update_fields=['password', 'is_active'])
+
+            customer.verification_status = 'VERIFIED'
+            customer.save(update_fields=['verification_status'])
 
             activation.is_used = True
             activation.save(update_fields=['is_used'])

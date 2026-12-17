@@ -29,7 +29,7 @@ from drf_spectacular.views import (
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("api/",include("branches.urls")),
-    path("api/auth/",include("users.urls")),
+    path("api/",include("users.urls")),
     path("api/",include("shipments.urls")),
     path("api/",include("tracking.urls")),
     path('api/',include("fleet.urls")),

@@ -123,6 +123,22 @@ class TripShipment(models.Model):
         null=True,
         blank=True
     )
+    removed_at = models.DateTimeField(
+    null=True,
+    blank=True
+    )
+
+    removed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='removed_trip_assignments'
+    )
+
+    removal_reason = models.TextField(
+        blank=True
+    )
 
     class Meta:
         unique_together = ('trip', 'shipment')
@@ -170,3 +186,4 @@ class TripHistory(models.Model):
             f"{self.trip.trip_number}: "
             f"{self.previous_status} → {self.new_status}"
         )
+

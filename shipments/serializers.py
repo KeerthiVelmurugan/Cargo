@@ -22,25 +22,38 @@ class ShipmentSerializer(serializers.ModelSerializer):
 
         read_only_fields = [
             'id',
-            'branch',
+            'shipment_number',
             'created_at',
             'updated_at'
         ]
 
+        extra_kwargs = {
+            'description': {
+                'required': False,
+                'allow_blank': True
+            }
+        }
+
     def validate_customer(self, value):
 
-            if value.user.role != 'CUSTOMER':
-                raise serializers.ValidationError(
-                    "Selected user must have CUSTOMER role."
-                )
+        if value.user.role != 'CUSTOMER':
+            raise serializers.ValidationError(
+                "Selected user must have CUSTOMER role."
+            )
 
-            if not value.user.is_active:
-                raise serializers.ValidationError(
-                    "This customer account is inactive. "
-                    "New shipments cannot be created."
-                )
+        if value.verification_status != 'VERIFIED':
+            raise serializers.ValidationError(
+                "Only verified customers can create shipments."
+            )
 
-            return value
+        if not value.user.is_active:
+            raise serializers.ValidationError(
+                "This customer account is inactive. "
+                "New shipments cannot be created."
+            )
+
+        return value
+
     def validate_branch(self, value):
 
         user = self.context['request'].user
